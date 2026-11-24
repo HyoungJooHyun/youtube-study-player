@@ -70,6 +70,15 @@
     </div>
   </header>
 
+  <nav aria-label="서비스 안내" class="border-b border-[#272727] bg-[#141414] px-5 py-2 text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-wrap gap-x-5 gap-y-2">
+      <a href="/guide.html" class="hover:text-white">이용 가이드</a>
+      <a href="/tips.html" class="hover:text-white">학습 칼럼</a>
+      <a href="/about.html" class="hover:text-white">서비스 소개</a>
+      <a href="/privacy.html" class="hover:text-white">개인정보처리방침</a>
+    </div>
+  </nav>
+
   <!-- Slim Trust Strip with Creator Win-Win Detail Toggle -->
   <div id="trustNoticeBar" class="bg-[#131816] border-b border-emerald-500/20 px-5 py-2 text-[11px] text-slate-300">
     <div class="max-w-7xl mx-auto flex flex-col gap-1.5">
@@ -174,17 +183,6 @@
         </div>
       </div>
 
-      <!-- AdSense Banner (Horizontal 728x90) -->
-      <div class="bg-[#181818]/60 border border-dashed border-[#272727] rounded-2xl p-3 flex flex-col items-center justify-center min-h-[90px] text-center overflow-hidden">
-        <span class="text-[10px] text-slate-500 mb-1 font-medium">ADVERTISEMENT</span>
-        <ins class="adsbygoogle"
-             style="display:block; width:100%; height:90px;"
-             data-ad-client="ca-pub-2839918537424274"
-             data-ad-slot="2549482496"
-             data-ad-format="auto"
-             data-full-width-responsive="true"></ins>
-        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-      </div>
     </section>
 
     <!-- Center folder explorer (3 cols) and right curriculum (4 cols) -->
@@ -298,17 +296,6 @@
         <div id="playlistContainer" class="flex-1 overflow-y-auto max-h-[460px] space-y-2 pr-1 custom-scrollbar">
         </div>
 
-      <!-- AdSense Sidebar Slot (Rectangle Box) -->
-      <div class="bg-[#181818]/60 border border-dashed border-[#272727] rounded-2xl p-3 flex flex-col items-center justify-center min-h-[180px] text-center overflow-hidden">
-        <span class="text-[10px] text-slate-500 mb-1 font-medium">ADVERTISEMENT</span>
-        <ins class="adsbygoogle"
-             style="display:block; width:100%; height:180px;"
-             data-ad-client="ca-pub-2839918537424274"
-             data-ad-slot="7610237488"
-             data-ad-format="auto"
-             data-full-width-responsive="true"></ins>
-        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-      </div>
       </div>
     </section>
   </main>
@@ -382,7 +369,10 @@
   <footer class="border-t border-[#272727] bg-[#141414] px-5 py-4 text-[11px] text-slate-500 mt-6 z-20 relative">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <span>© 2026 유튜브 순차 학습 플레이어 · 본 서비스는 개인정보를 서버에 수집·저장하지 않으며 배너 광고 수익으로만 운영됩니다.</span>
-      <div class="flex items-center gap-4">
+      <div class="flex flex-wrap items-center gap-4">
+        <a href="/guide.html" class="hover:text-slate-300 underline underline-offset-2">이용 가이드</a>
+        <a href="/tips.html" class="hover:text-slate-300 underline underline-offset-2">학습 칼럼</a>
+        <a href="/about.html" class="hover:text-slate-300 underline underline-offset-2">서비스 소개</a>
         <a href="/privacy.html" class="hover:text-slate-300 underline underline-offset-2">개인정보처리방침</a>
         <a href="mailto:gusgudwn@gmail.com" class="hover:text-slate-300">문의하기</a>
       </div>
@@ -442,8 +432,39 @@
     let gsiInited = false;
     let driveFileId = null;
 
-    let allVideos = JSON.parse(localStorage.getItem('custom_all_videos') || '[]');
-    let categories = JSON.parse(localStorage.getItem('custom_categories') || '[]');
+    function readStoredArray(key) {
+      try {
+        const value = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(value) ? value : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    // First-time visitors and crawlers receive a usable curriculum, never an empty player.
+    // Imported files and Google Drive data still replace this sample normally.
+    const storedVideos = readStoredArray('custom_all_videos');
+    const storedCategories = readStoredArray('custom_categories');
+    if (storedVideos.length === 0 && storedCategories.length === 0) {
+      const sampleFolderId = 'sample_it_network_basics';
+      const sampleFolderName = '샘플 커리큘럼 - IT/네트워크 기초';
+      const sampleVideos = [
+        ['rfscVS0vtbw', '1. Python 기초: 프로그래밍 시작하기'],
+        ['HGTJBPNC-Gw', '2. Git과 GitHub 기초 강의'],
+        ['zOjov-2OZ0E', '3. Git 입문: 버전 관리의 원리'],
+        ['Q6G-J54vgKc', '4. HTML 기초: 웹 페이지 구조'],
+        ['J---aiyznGQ', '5. JavaScript 기초 개념'],
+        ['3qBXWUpoPHo', '6. 컴퓨터 네트워크 기초']
+      ].map(([id, title], index) => ({
+        id, title, categoryId: sampleFolderId, category: sampleFolderName,
+        isMembership: false, addedAt: Date.now() + index
+      }));
+      localStorage.setItem('custom_categories', JSON.stringify([{ id: sampleFolderId, name: sampleFolderName, parentId: null, isOpen: true }]));
+      localStorage.setItem('custom_all_videos', JSON.stringify(sampleVideos));
+    }
+
+    let allVideos = readStoredArray('custom_all_videos');
+    let categories = readStoredArray('custom_categories');
     let player;
     let currentIndex = 0;
     let currentCategory = 'all';
