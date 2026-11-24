@@ -79,6 +79,10 @@
     </div>
   </nav>
 
+  <section class="border-b border-emerald-500/20 bg-[#121815] px-5 py-3 text-xs leading-6 text-slate-300">
+    <p class="mx-auto max-w-7xl"><strong class="text-emerald-400">공식 YouTube 재생 및 창작자 보호:</strong> 이 도구는 이용자가 선택한 공개 URL을 공식 YouTube IFrame API 임베드 플레이어로만 재생합니다. 영상을 다운로드·변조·복제·재배포하지 않으며, 원저작자의 조회수·시청 지속시간 및 YouTube 자체 광고 수익 구조를 보존합니다. 퍼가기 비허용, 멤버십 전용, 비공개 또는 제한 영상은 우회하지 않고 YouTube 정책에 따라 존중합니다.</p>
+  </section>
+
   <!-- Slim Trust Strip with Creator Win-Win Detail Toggle -->
   <div id="trustNoticeBar" class="bg-[#131816] border-b border-emerald-500/20 px-5 py-2 text-[11px] text-slate-300">
     <div class="max-w-7xl mx-auto flex flex-col gap-1.5">
@@ -447,14 +451,13 @@
     const storedCategories = readStoredArray('custom_categories');
     if (storedVideos.length === 0 && storedCategories.length === 0) {
       const sampleFolderId = 'sample_it_network_basics';
-      const sampleFolderName = '샘플 커리큘럼 - IT/네트워크 기초';
+      const sampleFolderName = '샘플 커리큘럼 - IT·네트워크 기초';
       const sampleVideos = [
         ['rfscVS0vtbw', '1. Python 기초: 프로그래밍 시작하기'],
         ['HGTJBPNC-Gw', '2. Git과 GitHub 기초 강의'],
         ['zOjov-2OZ0E', '3. Git 입문: 버전 관리의 원리'],
         ['Q6G-J54vgKc', '4. HTML 기초: 웹 페이지 구조'],
-        ['J---aiyznGQ', '5. JavaScript 기초 개념'],
-        ['3qBXWUpoPHo', '6. 컴퓨터 네트워크 기초']
+        ['J---aiyznGQ', '5. JavaScript 기초 개념']
       ].map(([id, title], index) => ({
         id, title, categoryId: sampleFolderId, category: sampleFolderName,
         isMembership: false, addedAt: Date.now() + index
