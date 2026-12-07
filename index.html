@@ -151,10 +151,10 @@
   <!-- Main Content -->
   <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 p-5 max-w-[1600px] mx-auto w-full z-20">
     
-    <!-- Left: Player Section (5 cols) -->
-    <section class="lg:col-span-5 flex flex-col gap-4">
+    <!-- Left: Player Section (Default 5 cols) -->
+    <section id="playerSection" class="lg:col-span-5 flex flex-col gap-4">
       <div class="bg-black rounded-2xl shadow-2xl overflow-hidden border border-[#272727] ring-1 ring-white/5">
-        <div class="aspect-video-container">
+        <div id="playerFrameWrapper" class="aspect-video-container">
           <div id="player"></div>
         </div>
       </div>
@@ -162,7 +162,15 @@
       <!-- Player Controls -->
       <div class="bg-[#181818] rounded-2xl p-4 border border-[#272727] shadow-xl">
         <div class="flex flex-col gap-1 mb-3">
-          <span id="currentStatus" class="text-[11px] font-bold text-red-400 uppercase tracking-wider">재생 대기 중</span>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="currentStatus" class="text-[11px] font-bold text-red-400 uppercase tracking-wider">재생 대기 중</span>
+            <!-- 3-Stage Player Size Toggle -->
+            <div id="playerSizeToggle" class="hidden lg:inline-flex items-center rounded-lg border border-[#3f3f3f] bg-[#0f0f0f] p-0.5 text-[11px]" title="영상 화면 크기 조절">
+              <button type="button" data-size="1" onclick="setPlayerSizeMode('1')" class="rounded-md px-2.5 py-1 font-bold transition">기본</button>
+              <button type="button" data-size="2" onclick="setPlayerSizeMode('2')" class="rounded-md px-2.5 py-1 font-bold transition">크게</button>
+              <button type="button" data-size="3" onclick="setPlayerSizeMode('3')" class="rounded-md px-2.5 py-1 font-bold transition">영화관</button>
+            </div>
+          </div>
           <h2 id="currentTitle" class="text-base font-bold text-white line-clamp-2">강의를 선택하거나 우측에서 새 폴더를 생성 후 강좌를 수집해 보세요</h2>
         </div>
 
@@ -190,8 +198,8 @@
     </section>
 
     <!-- Center folder explorer (3 cols) and right curriculum (4 cols) -->
-    <section class="lg:col-span-7 lg:grid lg:grid-cols-7 gap-5 items-start">
-      <div class="lg:col-span-3 bg-[#181818] rounded-2xl p-4 border border-[#272727] shadow-xl flex flex-col">
+    <section id="workspaceSection" class="lg:col-span-7 lg:grid lg:grid-cols-7 gap-5 items-start">
+      <div id="folderSection" class="lg:col-span-3 bg-[#181818] rounded-2xl p-4 border border-[#272727] shadow-xl flex flex-col">
         
         <!-- Folder Tree & Inline Folder Creator Header -->
         <div class="pb-3 mb-3 border-b border-[#272727]">
@@ -219,7 +227,7 @@
 
       </div>
 
-      <div class="lg:col-span-4 bg-[#181818] rounded-2xl p-4 border border-[#272727] shadow-xl flex flex-col">
+      <div id="playlistSection" class="lg:col-span-4 bg-[#181818] rounded-2xl p-4 border border-[#272727] shadow-xl flex flex-col">
         <!-- Progress Header & Controls -->
         <div class="flex flex-col gap-2.5 mb-3">
           <div class="flex items-center justify-between">
@@ -478,9 +486,55 @@
     let newFolderParentId = null;
     const PLAY_MODES = ['sequential', 'loop-all', 'reverse', 'shuffle', 'repeat-one', 'uncompleted-only'];
     let playMode = PLAY_MODES.includes(localStorage.getItem('player_play_mode')) ? localStorage.getItem('player_play_mode') : 'sequential';
-    // Stores the shuffle traversal as video IDs, so it stays valid when the list is re-sorted.
     let playHistory = [];
     let shuffleCycleIds = new Set();
+
+    // 3-Stage Player Size Mode ('1': 기본 5:3:4, '2': 크게 8:4, '3': 영화관 12 + 5:7)
+    const SIZE_MODES = ['1', '2', '3'];
+    let playerSizeMode = SIZE_MODES.includes(localStorage.getItem('player_size_mode')) ? localStorage.getItem('player_size_mode') : '1';
+
+    function setPlayerSizeMode(mode) {
+      playerSizeMode = SIZE_MODES.includes(mode) ? mode : '1';
+      localStorage.setItem('player_size_mode', playerSizeMode);
+
+      const playerSection = document.getElementById('playerSection');
+      const workspaceSection = document.getElementById('workspaceSection');
+      const folderSection = document.getElementById('folderSection');
+      const playlistSection = document.getElementById('playlistSection');
+      const frameWrapper = document.getElementById('playerFrameWrapper');
+
+      if (playerSection && workspaceSection && folderSection && playlistSection) {
+        if (playerSizeMode === '1') {
+          playerSection.className = 'lg:col-span-5 flex flex-col gap-4';
+          workspaceSection.className = 'lg:col-span-7 lg:grid lg:grid-cols-7 gap-5 items-start';
+          folderSection.className = 'lg:col-span-3 bg-[#181818] rounded-2xl p-4 border border-[#272727] shadow-xl flex flex-col';
+          playlistSection.className = 'lg:col-span-4 bg-[#181818] rounded-2xl p-4 border border-[#272727] shadow-xl flex flex-col';
+          if (frameWrapper) frameWrapper.style.maxHeight = '';
+        } else if (playerSizeMode === '2') {
+          playerSection.className = 'lg:col-span-8 flex flex-col gap-4';
+          workspaceSection.className = 'lg:col-span-4 flex flex-col gap-5';
+          folderSection.className = 'w-full bg-[#181818] rounded-2xl p-4 border border-[#272727] shadow-xl flex flex-col';
+          playlistSection.className = 'w-full bg-[#181818] rounded-2xl p-4 border border-[#272727] shadow-xl flex flex-col';
+          if (frameWrapper) frameWrapper.style.maxHeight = '';
+        } else if (playerSizeMode === '3') {
+          playerSection.className = 'lg:col-span-12 flex flex-col gap-4';
+          workspaceSection.className = 'lg:col-span-12 lg:grid lg:grid-cols-12 gap-5 items-start';
+          folderSection.className = 'lg:col-span-5 bg-[#181818] rounded-2xl p-4 border border-[#272727] shadow-xl flex flex-col';
+          playlistSection.className = 'lg:col-span-7 bg-[#181818] rounded-2xl p-4 border border-[#272727] shadow-xl flex flex-col';
+          if (frameWrapper) frameWrapper.style.maxHeight = '75vh';
+        }
+      }
+
+      const toggle = document.getElementById('playerSizeToggle');
+      if (toggle) {
+        toggle.querySelectorAll('button[data-size]').forEach(btn => {
+          const active = btn.dataset.size === playerSizeMode;
+          btn.className = `rounded-md px-2.5 py-1 font-bold transition ${active ? 'bg-red-600 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200'}`;
+        });
+      }
+    }
+
+    setPlayerSizeMode(playerSizeMode);
 
     function resetShuffleHistory() {
       const currentVideo = getFilteredVideos()[currentIndex];
@@ -532,9 +586,6 @@
       const legacyNameToId = new Map();
       const normalizedCategories = sourceCategories.map((entry, index) => {
         const legacyName = typeof entry === 'string' ? entry : entry?.name;
-        /* Kept as a comment only for malformed legacy source compatibility.
-        let id = typeof entry === 'object' && entry?.id ? String(entry.id) : `legacy_${index}_${String(legacyName || 'folder').replace(/[^a-zA-Z0-9가-힣]/g, '_')}`;
-        */
         let id = typeof entry === 'object' && entry?.id ? String(entry.id) : `legacy_${index}_${String(legacyName || 'folder').replace(/[^a-zA-Z0-9]/g, '_')}`;
         while (usedIds.has(id)) id = `${id}_${index}`;
         usedIds.add(id);
@@ -547,7 +598,6 @@
         };
       });
 
-      // Imported legacy data can contain videos but no category list.
       (Array.isArray(rawVideos) ? rawVideos : []).forEach(video => {
         const legacyName = video?.category;
         if (video?.categoryId || !legacyName || legacyNameToId.has(legacyName)) return;
@@ -636,89 +686,9 @@
       }
     }
 
-    async function findOrCreateDriveFile() {
-      try {
-        const response = await gapi.client.drive.files.list({
-          q: `name='${DRIVE_FILE_NAME}' and trashed=false`,
-          fields: 'files(id, name)',
-        });
-        const files = response.result.files;
-        if (files && files.length > 0) {
-          driveFileId = files[0].id;
-        }
-      } catch (err) {
-        console.error('드라이브 파일 검색 실패:', err);
-      }
-    }
-
-    async function saveToDrive() {
-      const exportData = { videos: allVideos, categories: categories, completed: completedList };
-      const fileContent = JSON.stringify(exportData, null, 2);
-
-      try {
-        if (!driveFileId) await findOrCreateDriveFile();
-
-        if (driveFileId) {
-          await gapi.client.request({
-            path: `/upload/drive/v3/files/${driveFileId}`,
-            method: 'PATCH',
-            params: { uploadType: 'media' },
-            body: fileContent,
-          });
-        } else {
-          const meta = { name: DRIVE_FILE_NAME, mimeType: 'application/json' };
-          const res = await gapi.client.drive.files.create({ resource: meta, fields: 'id' });
-          driveFileId = res.result.id;
-          await gapi.client.request({
-            path: `/upload/drive/v3/files/${driveFileId}`,
-            method: 'PATCH',
-            params: { uploadType: 'media' },
-            body: fileContent,
-          });
-        }
-        alert('☁️ 구글 드라이브에 안전하게 자동 저장되었습니다!');
-      } catch (err) {
-        console.error(err);
-        alert('드라이브 저장 중 오류가 발생했습니다.');
-      }
-    }
-
-    async function loadFromDrive() {
-      try {
-        if (!driveFileId) await findOrCreateDriveFile();
-
-        if (!driveFileId) {
-          alert('구글 드라이브에 저장된 세이브 파일이 없습니다. 먼저 [드라이브 저장]을 진행해 주세요.');
-          return;
-        }
-
-        const res = await gapi.client.drive.files.get({ fileId: driveFileId, alt: 'media' });
-        const imported = typeof res.result === 'string' ? JSON.parse(res.result) : res.result;
-
-        if (imported.videos && Array.isArray(imported.videos)) {
-          allVideos = imported.videos;
-          localStorage.setItem('custom_all_videos', JSON.stringify(allVideos));
-        }
-        if (imported.categories && Array.isArray(imported.categories)) {
-          categories = imported.categories;
-          localStorage.setItem('custom_categories', JSON.stringify(categories));
-        }
-        if (imported.completed && Array.isArray(imported.completed)) {
-          completedList = imported.completed;
-          localStorage.setItem('completed_videos', JSON.stringify(completedList));
-        }
-
-        renderCategories();
-        renderPlaylist();
-        alert('🎉 구글 드라이브에서 최신 학습 진행도를 성공적으로 불러왔습니다!');
-      } catch (err) {
-        console.error(err);
-        alert('드라이브 로드 중 오류가 발생했습니다.');
-      }
-    }
-
     function onYouTubeIframeAPIReady() {
       restorePlayMode();
+      setPlayerSizeMode(playerSizeMode);
       renderCategories();
       const filtered = getFilteredVideos();
       if (filtered.length > 0) {
@@ -776,521 +746,9 @@
       alert(`🎉 성공! ${count}개 강좌의 실제 제목이 자동 반영되었습니다.`);
     }
 
-    /* Legacy flat-folder implementation retained for reference only.
-    function renderCategories() {
-      const tabContainer = document.getElementById('categoryTabContainer');
-      const selectContainer = document.getElementById('modalCategorySelect');
-      const moveSelectContainer = document.getElementById('moveTargetSelect');
-      
-      tabContainer.innerHTML = '';
-      selectContainer.innerHTML = '';
-      moveSelectContainer.innerHTML = '';
-
-      const allTab = document.createElement('button');
-      allTab.onclick = () => selectCategory('all');
-      allTab.className = `category-tab px-3.5 py-1.5 text-xs rounded-xl font-semibold whitespace-nowrap transition ${currentCategory === 'all' ? 'bg-white text-black shadow-md' : 'bg-[#272727] text-slate-300 hover:bg-[#383838]'}`;
-      allTab.innerText = '전체 보기';
-      tabContainer.appendChild(allTab);
-
-      categories.forEach(cat => {
-        const tabWrapper = document.createElement('div');
-        tabWrapper.className = `group flex items-center gap-1 rounded-xl pr-1.5 transition ${currentCategory === cat ? 'bg-white text-black shadow-md' : 'bg-[#272727] text-slate-300 hover:bg-[#383838]'}`;
-
-        const tab = document.createElement('button');
-        tab.onclick = () => selectCategory(cat);
-        tab.className = 'px-3 py-1.5 text-xs font-semibold whitespace-nowrap';
-        tab.innerText = cat;
-        tabWrapper.appendChild(tab);
-
-        const editBtn = document.createElement('button');
-        editBtn.onclick = (e) => { e.stopPropagation(); editInlineFolder(cat); };
-        editBtn.className = 'text-[11px] opacity-60 hover:opacity-100 px-0.5';
-        editBtn.innerText = '✏️';
-        tabWrapper.appendChild(editBtn);
-
-        const delBtn = document.createElement('button');
-        delBtn.onclick = (e) => { e.stopPropagation(); deleteCategory(cat); };
-        delBtn.className = 'text-[11px] opacity-60 hover:opacity-100 hover:text-red-500 px-0.5 font-bold';
-        // Legacy corrupted label is superseded below.
-        delBtn.innerText = '✕';
-        // legacy label omitted
-        delBtn.innerText = '삭제';
-        tabWrapper.appendChild(delBtn);
-
-        tabContainer.appendChild(tabWrapper);
-
-        const opt = document.createElement('option');
-        opt.value = cat;
-        opt.innerText = `📁 ${cat}`;
-        selectContainer.appendChild(opt);
-
-        const moveOpt = document.createElement('option');
-        moveOpt.value = cat;
-        moveOpt.innerText = cat;
-        moveSelectContainer.appendChild(moveOpt);
-      });
-    }
-
-    function toggleInlineFolderInput() {
-      const bar = document.getElementById('inlineFolderBar');
-      editingCategory = null;
-      document.getElementById('folderInputTitle').innerText = '📂 새 폴더 이름 입력';
-      document.getElementById('inlineFolderName').value = '';
-      bar.classList.toggle('hidden');
-      if (!bar.classList.contains('hidden')) {
-        document.getElementById('inlineFolderName').focus();
-      }
-    }
-
-    function editInlineFolder(catName) {
-      editingCategory = catName;
-      const bar = document.getElementById('inlineFolderBar');
-      document.getElementById('folderInputTitle').innerText = `✏️ '${catName}' 폴더 이름 수정`;
-      document.getElementById('inlineFolderName').value = catName;
-      bar.classList.remove('hidden');
-      document.getElementById('inlineFolderName').focus();
-    }
-
-    function saveInlineFolder() {
-      const input = document.getElementById('inlineFolderName').value.trim();
-      if (!input) {
-        alert('폴더 이름을 입력해 주세요.');
-        return;
-      }
-
-      if (editingCategory) {
-        const index = categories.indexOf(editingCategory);
-        if (index !== -1) {
-          categories[index] = input;
-          allVideos.forEach(v => { if (v.category === editingCategory) v.category = input; });
-        }
-      } else {
-        if (categories.includes(input)) {
-          alert('이미 존재하는 폴더 이름입니다.');
-          return;
-        }
-        categories.push(input);
-      }
-
-      localStorage.setItem('custom_categories', JSON.stringify(categories));
-      localStorage.setItem('custom_all_videos', JSON.stringify(allVideos));
-      
-      document.getElementById('inlineFolderBar').classList.add('hidden');
-      document.getElementById('inlineFolderName').value = '';
-      editingCategory = null;
-      
-      renderCategories();
-      selectCategory(input);
-    }
-
-    function deleteCategory(catName) {
-      if (confirm(`'${catName}' 폴더를 삭제하시겠습니까? (안에 수집된 강좌도 함께 삭제됩니다)`)) {
-        categories = categories.filter(c => c !== catName);
-        allVideos = allVideos.filter(v => v.category !== catName);
-        localStorage.setItem('custom_categories', JSON.stringify(categories));
-        localStorage.setItem('custom_all_videos', JSON.stringify(allVideos));
-        selectCategory('all');
-      }
-    }
-
-    function deleteAllInCurrentCategory() {
-      const targetName = currentCategory === 'all' ? '전체' : `'${currentCategory}' 폴더`;
-      if (confirm(`정말로 ${targetName}의 모든 강좌(${getFilteredVideos().length}개)를 삭제하시겠습니까?`)) {
-        if (currentCategory === 'all') {
-          allVideos = [];
-        } else {
-          allVideos = allVideos.filter(v => v.category !== currentCategory);
-        }
-        localStorage.setItem('custom_all_videos', JSON.stringify(allVideos));
-        selectedVideoIds = [];
-        renderPlaylist();
-      }
-    }
-
-    function openImportModal() {
-      if (categories.length === 0) {
-        alert('먼저 상단 [+ 폴더 생성] 버튼을 눌러 강좌를 담을 폴더를 하나 작성해 주세요!');
-        return;
-      }
-      renderCategories();
-      document.getElementById('importModal').classList.remove('hidden');
-      document.getElementById('importModal').classList.add('flex');
-    }
-
-    function closeImportModal() {
-      document.getElementById('importModal').classList.remove('flex');
-      document.getElementById('importModal').classList.add('hidden');
-    }
-
-    function processImportText() {
-      const rawText = document.getElementById('modalTextInput').value;
-      const targetCategory = document.getElementById('modalCategorySelect').value;
-      const excludeMembership = document.getElementById('excludeMembershipCheck').checked;
-
-      if (!rawText.trim()) {
-        alert('유튜브 URL이나 텍스트를 입력해 주세요!');
-        return;
-      }
-
-      const lines = rawText.split('\n');
-      let addedCount = 0;
-      let membershipSkipped = 0;
-
-      lines.forEach(line => {
-        if (!line.trim()) return;
-        /* Legacy localized expression:
-        // Legacy membership expression omitted.
-
-        const isMembership = /멤버십|회원전용|members-only/i.test(line);
-        // The legacy membership expression immediately above was malformed by encoding.
-        const isMembership = /members-only/i.test(line);
-        if (excludeMembership && isMembership) {
-          membershipSkipped++;
-          return;
-        }
-        
-        const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
-        const match = line.match(regExp);
-
-        if (match && match[1]) {
-          const vidId = match[1];
-          let title = line.replace(/https?:\/\/[^\s]+/g, '').trim();
-          if (!title) title = `강좌 영상 (${vidId})`;
-
-          if (!allVideos.some(v => v.id === vidId)) {
-            allVideos.push({ id: vidId, title: title, category: targetCategory, isMembership: isMembership });
-            addedCount++;
-          }
-        }
-      });
-
-      localStorage.setItem('custom_all_videos', JSON.stringify(allVideos));
-      closeImportModal();
-      document.getElementById('modalTextInput').value = '';
-      
-      selectCategory(targetCategory);
-      let alertMsg = `🎉 성공! '${targetCategory}' 폴더에 총 ${addedCount}개의 동영상이 수집되었습니다.`;
-      if (membershipSkipped > 0) alertMsg += `\n(🔒 멤버십 차단 필터로 ${membershipSkipped}개 제외됨)`;
-      alert(alertMsg);
-    }
-
-    function clearAllVideos() {
-      if (confirm('수집된 모든 강좌 목록을 초기화하시겠습니까?')) {
-        allVideos = [];
-        localStorage.setItem('custom_all_videos', JSON.stringify(allVideos));
-        closeImportModal();
-        renderPlaylist();
-      }
-    }
-
-    function selectCategory(category) {
-      currentCategory = category;
-      currentIndex = 0;
-      selectedVideoIds = [];
-      renderCategories();
-
-      document.getElementById('categoryTitle').innerText = category === 'all' ? '전체 보기' : `${category}`;
-      renderPlaylist();
-    }
-
-    function getFilteredVideos() {
-      let list = currentCategory === 'all' 
-        ? [...allVideos] 
-        : allVideos.filter(v => v.category === currentCategory);
-      
-      const sortType = document.getElementById('sortOption').value;
-
-      if (sortType === 'natural-asc') {
-        list.sort((a, b) => a.title.localeCompare(b.title, 'ko-KR', { numeric: true, sensitivity: 'base' }));
-      } else if (sortType === 'natural-desc') {
-        list.sort((a, b) => b.title.localeCompare(a.title, 'ko-KR', { numeric: true, sensitivity: 'base' }));
-      } else if (sortType === 'title-asc') {
-        list.sort((a, b) => a.title.localeCompare(b.title));
-      } else if (sortType === 'title-desc') {
-        list.sort((a, b) => b.title.localeCompare(a.title));
-      } else if (sortType === 'recent') {
-        list.reverse();
-      } else if (sortType === 'uncompleted-first') {
-        list.sort((a, b) => (completedList.includes(a.id) ? 1 : 0) - (completedList.includes(b.id) ? 1 : 0));
-      } else if (sortType === 'completed-first') {
-        list.sort((a, b) => (completedList.includes(b.id) ? 1 : 0) - (completedList.includes(a.id) ? 1 : 0));
-      } else if (sortType === 'random') {
-        list.sort(() => Math.random() - 0.5);
-      } else if (sortType === 'length') {
-        list.sort((a, b) => a.title.length - b.title.length);
-      }
-
-      return list;
-    }
-
-    function toggleSelectAll(master) {
-      const videos = getFilteredVideos();
-      if (master.checked) {
-        selectedVideoIds = videos.map(v => v.id);
-      } else {
-        selectedVideoIds = [];
-      }
-      renderPlaylist();
-    }
-
-    function toggleSelectVideo(vidId) {
-      if (selectedVideoIds.includes(vidId)) {
-        selectedVideoIds = selectedVideoIds.filter(id => id !== vidId);
-      } else {
-        selectedVideoIds.push(vidId);
-      }
-      document.getElementById('selectedCountText').innerText = `${selectedVideoIds.length}개 선택됨`;
-    }
-
-    function deleteSelectedVideos() {
-      if (selectedVideoIds.length === 0) {
-        alert('삭제할 강좌를 체크박스로 선택해 주세요!');
-        return;
-      }
-
-      allVideos = allVideos.filter(v => !selectedVideoIds.includes(v.id));
-      localStorage.setItem('custom_all_videos', JSON.stringify(allVideos));
-      selectedVideoIds = [];
-      const masterCheck = document.getElementById('selectAllCheck');
-      if (masterCheck) masterCheck.checked = false;
-      renderPlaylist();
-    }
-
-    function moveSelectedCategoryDropdown() {
-      if (selectedVideoIds.length === 0) {
-        alert('이동할 강좌를 체크박스로 선택해 주세요!');
-        return;
-      }
-
-      const targetCat = document.getElementById('moveTargetSelect').value;
-      if (!targetCat) {
-        alert('이동할 대상 폴더를 선택해 주세요.');
-        return;
-      }
-
-      allVideos.forEach(v => {
-        if (selectedVideoIds.includes(v.id)) {
-          v.category = targetCat;
-        }
-      });
-
-      localStorage.setItem('custom_all_videos', JSON.stringify(allVideos));
-      selectedVideoIds = [];
-      const masterCheck = document.getElementById('selectAllCheck');
-      if (masterCheck) masterCheck.checked = false;
-      renderPlaylist();
-      alert(`🎉 선택한 강좌들이 '${targetCat}' 폴더로 정상 이동되었습니다!`);
-    }
-
-    function renderPlaylist() {
-      const videos = getFilteredVideos();
-      const container = document.getElementById('playlistContainer');
-      container.innerHTML = '';
-
-      let completedCount = 0;
-
-      document.getElementById('totalCountBadge').innerText = allVideos.length;
-      document.getElementById('categoryCountBadge').innerText = `${currentCategory === 'all' ? '전체' : currentCategory}: ${videos.length}개`;
-      document.getElementById('selectedCountText').innerText = `${selectedVideoIds.length}개 선택됨`;
-
-      if (videos.length === 0) {
-        container.innerHTML = `
-          <div class="text-center py-12 text-slate-500 text-xs border border-dashed border-[#272727] rounded-2xl">
-            이 폴더에 수집된 강좌가 없습니다.<br><br>1. 상단 <strong class="text-red-400">[+ 폴더 생성]</strong>으로 폴더를 만드세요.<br>2. <strong class="text-red-400">[⚡ 강좌 링크 수집]</strong> 버튼으로 링크를 붙여넣으세요!
-          </div>
-        `;
-      } else {
-        videos.forEach((vid, idx) => {
-          const isCompleted = completedList.includes(vid.id);
-          const isActive = idx === currentIndex;
-          const isChecked = selectedVideoIds.includes(vid.id);
-          if (isCompleted) completedCount++;
-
-          const item = document.createElement('div');
-          item.className = `p-3 rounded-xl border draggable-item transition flex items-center justify-between gap-3 ${
-            isActive ? 'bg-[#272727] border-red-500/80 text-white shadow-lg ring-1 ring-red-500/30' : 'bg-[#0f0f0f]/80 border-[#272727] text-slate-300 hover:bg-[#212121]'
-          }`;
-          item.draggable = true;
-          item.dataset.index = idx;
-
-          item.ondragstart = (e) => e.dataTransfer.setData('text/plain', idx);
-          item.ondragover = (e) => e.preventDefault();
-          item.ondrop = (e) => {
-            e.preventDefault();
-            const fromIdx = parseInt(e.dataTransfer.getData('text/plain'));
-            const toIdx = idx;
-            moveVideoPosition(fromIdx, toIdx);
-          };
-
-          item.innerHTML = `
-            <div class="flex items-center gap-3 min-w-0 flex-1">
-              <label class="p-1 cursor-pointer flex items-center" onclick="event.stopPropagation()">
-                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSelectVideo('${vid.id}')" class="w-4 h-4 accent-red-600 rounded cursor-pointer">
-              </label>
-              <span class="text-xs font-mono px-2 py-0.5 rounded-md shrink-0 ${isActive ? 'bg-red-600 text-white font-bold' : 'bg-[#272727] text-slate-400'}">${idx + 1}</span>
-              <span onclick="playVideoIndex(${idx})" class="text-xs font-medium truncate cursor-pointer hover:underline flex-1 ${isCompleted ? 'line-through text-slate-500' : ''}" title="${vid.title || ''}">${vid.title || '제목 없음'}</span>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="text-xs ${isCompleted ? 'text-emerald-400 font-bold' : isActive ? 'text-red-400 font-bold' : 'text-slate-600'}">${isCompleted ? '✓ 완료' : isActive ? '▶ 재생중' : ''}</span>
-              <button onclick="event.stopPropagation(); playVideoIndex(${idx})" class="bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-500/30 px-2 py-1 rounded-lg text-[11px] font-bold transition">▶ 재생</button>
-              <button onclick="event.stopPropagation(); deleteSingleVideo('${vid.id}')" class="text-xs text-slate-500 hover:text-red-400 font-bold px-1" title="삭제">✕</button>
-            </div>
-          `;
-          container.appendChild(item);
-        });
-      }
-
-      if (videos[currentIndex]) {
-        document.getElementById('currentTitle').innerText = videos[currentIndex].title || '';
-        document.getElementById('currentStatus').innerText = `재생 중 (${currentIndex + 1}/${videos.length})`;
-      } else {
-        document.getElementById('currentTitle').innerText = '선택된 강좌가 없습니다.';
-        document.getElementById('currentStatus').innerText = '재생 대기 중';
-      }
-
-      const percent = videos.length > 0 ? Math.round((completedCount / videos.length) * 100) : 0;
-      document.getElementById('progressBar').style.width = `${percent}%`;
-      document.getElementById('progressText').innerText = `${completedCount} / ${videos.length} (${percent}%)`;
-      updateCompleteButtonState();
-    }
-
-    function updateCompleteButtonState() {
-      const videos = getFilteredVideos();
-      const currentId = videos[currentIndex]?.id;
-      const btn = document.getElementById('completeBtn');
-      if (!currentId) return;
-
-      if (completedList.includes(currentId)) {
-        btn.className = "bg-emerald-500 text-white border border-emerald-400 text-xs md:text-sm px-4 py-2 rounded-xl flex items-center gap-1.5 transition font-bold shadow-md shadow-emerald-500/20 active:scale-95";
-        btn.innerText = "✓ 수강 완료됨";
-      } else {
-        btn.className = "bg-[#272727] hover:bg-[#323232] text-slate-400 border border-[#3f3f3f] text-xs md:text-sm px-4 py-2 rounded-xl flex items-center gap-1.5 transition font-bold active:scale-95";
-        btn.innerText = "✓ 수강 완료";
-      }
-    }
-
-    function moveVideoPosition(fromIdx, toIdx) {
-      const videos = getFilteredVideos();
-      const movedItem = videos.splice(fromIdx, 1)[0];
-      videos.splice(toIdx, 0, movedItem);
-      allVideos = videos;
-      localStorage.setItem('custom_all_videos', JSON.stringify(allVideos));
-      renderPlaylist();
-    }
-
-    function deleteSingleVideo(vidId) {
-      allVideos = allVideos.filter(v => v.id !== vidId);
-      localStorage.setItem('custom_all_videos', JSON.stringify(allVideos));
-      renderPlaylist();
-    }
-
-    function playVideoIndex(idx) {
-      const videos = getFilteredVideos();
-      if (idx >= 0 && idx < videos.length) {
-        currentIndex = idx;
-        if (player && player.loadVideoById) {
-          player.loadVideoById(videos[currentIndex].id);
-        }
-        renderPlaylist();
-      }
-    }
-
-    function playNext() {
-      const videos = getFilteredVideos();
-      if (currentIndex < videos.length - 1) playVideoIndex(currentIndex + 1);
-    }
-
-    function playPrev() {
-      if (currentIndex > 0) playVideoIndex(currentIndex - 1);
-    }
-
-    function toggleCompleteCurrent() {
-      const videos = getFilteredVideos();
-      const currentId = videos[currentIndex]?.id;
-      if (!currentId) return;
-
-      if (completedList.includes(currentId)) {
-        completedList = completedList.filter(id => id !== currentId);
-      } else {
-        completedList.push(currentId);
-      }
-      localStorage.setItem('completed_videos', JSON.stringify(completedList));
-      renderPlaylist();
-    }
-
-    function markCurrentCompleted() {
-      const videos = getFilteredVideos();
-      const currentId = videos[currentIndex]?.id;
-      if (currentId && !completedList.includes(currentId)) {
-        completedList.push(currentId);
-        localStorage.setItem('completed_videos', JSON.stringify(completedList));
-        renderPlaylist();
-      }
-    }
-
-    function exportProgress() {
-      const exportData = { videos: allVideos, categories: categories, completed: completedList };
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportData));
-      const downloadAnchor = document.createElement('a');
-      downloadAnchor.setAttribute("href", dataStr);
-      downloadAnchor.setAttribute("download", `study_explorer_${new Date().toISOString().slice(0,10)}.json`);
-      document.body.appendChild(downloadAnchor);
-      downloadAnchor.click();
-      downloadAnchor.remove();
-    }
-
-    function importProgress(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const imported = JSON.parse(e.target.result);
-          
-          if (imported.videos && Array.isArray(imported.videos)) {
-            allVideos = imported.videos.map(v => ({
-              id: v.id || v.videoId || '',
-              title: v.title || `강좌 영상 (${v.id || 'unknown'})`,
-              category: v.category || (categories[0] || '기본폴더')
-            })).filter(v => v.id);
-            localStorage.setItem('custom_all_videos', JSON.stringify(allVideos));
-          }
-
-          if (imported.categories && Array.isArray(imported.categories)) {
-            categories = imported.categories;
-            localStorage.setItem('custom_categories', JSON.stringify(categories));
-          } else if (allVideos.length > 0) {
-            categories = [...new Set(allVideos.map(v => v.category))];
-            localStorage.setItem('custom_categories', JSON.stringify(categories));
-          }
-
-          if (imported.completed && Array.isArray(imported.completed)) {
-            completedList = imported.completed;
-            localStorage.setItem('completed_videos', JSON.stringify(completedList));
-          }
-
-          renderCategories();
-          renderPlaylist();
-          alert('🎉 로컬 파일이 성공적으로 로드되었습니다!');
-        } catch (err) {
-          console.error(err);
-          alert('올바른 세이브 파일 형식이 아니거나 손상되었습니다.');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    */
-    // Folder tree implementation. These functions deliberately retain the legacy
-    // `category` text field alongside `categoryId` so existing backups remain usable.
     function persistFolderData() {
       localStorage.setItem('custom_categories', JSON.stringify(categories));
       localStorage.setItem('custom_all_videos', JSON.stringify(allVideos));
-    }
-
-    function folderVideoCount(folderId) {
-      const ids = new Set(getDescendantIds(folderId));
-      return allVideos.filter(video => ids.has(video.categoryId)).length;
     }
 
     function folderPath(folderId) {
@@ -1354,9 +812,6 @@
         const arrow = document.createElement('button');
         arrow.type = 'button';
         arrow.className = 'w-4 shrink-0 text-center text-xs text-slate-400 hover:text-white';
-        /*
-        arrow.textContent = children.length ? (folder.isOpen ? '∨' : '>') : '·';
-        */
         arrow.textContent = children.length ? (folder.isOpen ? 'v' : '>') : '-';
         arrow.disabled = !children.length;
         arrow.onclick = (event) => {
@@ -1395,9 +850,6 @@
         const remove = document.createElement('button');
         remove.type = 'button';
         remove.className = 'rounded px-1 text-xs text-slate-400 hover:bg-red-500/15 hover:text-red-400';
-        /*
-        remove.textContent = '🗑️';
-        */
         remove.textContent = String.fromCodePoint(0x1F5D1);
         remove.onclick = (event) => { event.stopPropagation(); deleteCategory(folder.id); };
         actions.append(addChild, edit, remove);
@@ -1469,42 +921,6 @@
       selectCategory('all');
     }
 
-    function selectCategory(folderId) {
-      currentCategory = folderId === 'all' || getFolderById(folderId) ? folderId : 'all';
-      currentIndex = 0;
-      selectedVideoIds = [];
-      renderCategories();
-      document.getElementById('categoryTitle').textContent = currentCategory === 'all' ? '전체 보기' : folderPath(currentCategory);
-      renderPlaylist();
-    }
-
-    function getFilteredVideos() {
-      let list = currentCategory === 'all'
-        ? [...allVideos]
-        : allVideos.filter(video => getDescendantIds(currentCategory).includes(video.categoryId));
-      const sortType = document.getElementById('sortOption').value;
-      if (sortType === 'natural-asc') list.sort((a, b) => a.title.localeCompare(b.title, 'ko-KR', { numeric: true, sensitivity: 'base' }));
-      else if (sortType === 'natural-desc') list.sort((a, b) => b.title.localeCompare(a.title, 'ko-KR', { numeric: true, sensitivity: 'base' }));
-      else if (sortType === 'title-asc') list.sort((a, b) => a.title.localeCompare(b.title));
-      else if (sortType === 'title-desc') list.sort((a, b) => b.title.localeCompare(a.title));
-      else if (sortType === 'recent') list.reverse();
-      else if (sortType === 'uncompleted-first') list.sort((a, b) => (completedList.includes(a.id) ? 1 : 0) - (completedList.includes(b.id) ? 1 : 0));
-      else if (sortType === 'completed-first') list.sort((a, b) => (completedList.includes(b.id) ? 1 : 0) - (completedList.includes(a.id) ? 1 : 0));
-      else if (sortType === 'random') list.sort(() => Math.random() - 0.5);
-      else if (sortType === 'length') list.sort((a, b) => a.title.length - b.title.length);
-      return list;
-    }
-
-    function deleteAllInCurrentCategory() {
-      const ids = currentCategory === 'all' ? null : new Set(getDescendantIds(currentCategory));
-      if (!confirm(`선택된 범위의 모든 강좌(${getFilteredVideos().length}개)를 삭제하시겠습니까?`)) return;
-      allVideos = ids ? allVideos.filter(video => !ids.has(video.categoryId)) : [];
-      localStorage.setItem('custom_all_videos', JSON.stringify(allVideos));
-      selectedVideoIds = [];
-      renderPlaylist();
-      renderCategories();
-    }
-
     function openImportModal() {
       if (!categories.length) { alert('먼저 최상위 폴더 또는 하위 폴더를 만들어 주세요.'); return; }
       renderCategories();
@@ -1521,9 +937,6 @@
       let addedCount = 0;
       rawText.split('\n').forEach(line => {
         if (!line.trim()) return;
-        /*
-        const isMembership = /멤버십|회원전용|members-only/i.test(line);
-        */
         const isMembership = /members-only/i.test(line);
         if (excludeMembership && isMembership) return;
         const match = line.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/);
@@ -1537,45 +950,6 @@
       document.getElementById('modalTextInput').value = '';
       selectCategory(targetCategoryId);
       alert(`${addedCount}개의 강좌를 '${folderPath(targetCategoryId)}' 폴더에 등록했습니다.`);
-    }
-
-    function moveSelectedCategoryDropdown() {
-      const targetId = document.getElementById('moveTargetSelect').value;
-      const target = getFolderById(targetId);
-      if (!selectedVideoIds.length || !target) { alert('이동할 강좌와 대상 폴더를 선택해 주세요.'); return; }
-      allVideos.forEach(video => {
-        if (selectedVideoIds.includes(video.id)) {
-          video.categoryId = target.id;
-          video.category = target.name;
-        }
-      });
-      localStorage.setItem('custom_all_videos', JSON.stringify(allVideos));
-      selectedVideoIds = [];
-      const masterCheck = document.getElementById('selectAllCheck');
-      if (masterCheck) masterCheck.checked = false;
-      renderCategories();
-      renderPlaylist();
-      alert(`선택한 강좌를 '${folderPath(targetId)}' 폴더로 이동했습니다.`);
-    }
-
-    async function loadFromDrive() {
-      try {
-        if (!driveFileId) await findOrCreateDriveFile();
-        if (!driveFileId) { alert('Google Drive에 저장된 학습 데이터가 없습니다.'); return; }
-        const res = await gapi.client.drive.files.get({ fileId: driveFileId, alt: 'media' });
-        const imported = typeof res.result === 'string' ? JSON.parse(res.result) : res.result;
-        const normalized = normalizeFolderData(imported.categories, imported.videos);
-        categories = normalized.categories;
-        allVideos = normalized.videos;
-        if (Array.isArray(imported.completed)) completedList = imported.completed;
-        persistFolderData();
-        localStorage.setItem('completed_videos', JSON.stringify(completedList));
-        selectCategory('all');
-        alert('Google Drive에서 학습 데이터를 불러왔습니다.');
-      } catch (err) {
-        console.error(err);
-        alert('Google Drive 데이터를 불러오는 중 오류가 발생했습니다.');
-      }
     }
 
     function importProgress(event) {
@@ -1741,8 +1115,6 @@
         .map((video, index) => ({ video, index }))
         .filter(({ video }) => !playHistory.includes(video.id) && !shuffleCycleIds.has(video.id) && video.id !== currentId);
 
-      // Once every video has appeared, begin a fresh shuffle cycle while keeping
-      // the currently playing video out of the immediately next draw.
       if (!candidates.length) {
         playHistory = currentId ? [currentId] : [];
         shuffleCycleIds = new Set(currentId ? [currentId] : []);
@@ -1750,7 +1122,7 @@
           .map((video, index) => ({ video, index }))
           .filter(({ video }) => !shuffleCycleIds.has(video.id) && video.id !== currentId);
       }
-      if (!candidates.length) return currentIndex; // A one-video playlist.
+      if (!candidates.length) return currentIndex;
       return candidates[Math.floor(Math.random() * candidates.length)].index;
     }
 
@@ -1785,7 +1157,6 @@
       const videos = getFilteredVideos();
       if (!videos.length) return;
       if (playMode === 'shuffle') {
-        // Remove the current entry, then use the preceding item in the history stack.
         const currentId = videos[currentIndex]?.id;
         if (playHistory[playHistory.length - 1] === currentId) playHistory.pop();
         const previousId = playHistory[playHistory.length - 1];
@@ -1810,18 +1181,27 @@
       }
       playVideoIndex(nextIndex);
     }
+
     function toggleCompleteCurrent() {
       const video = getFilteredVideos()[currentIndex]; if (!video) return;
       completedList = completedList.includes(video.id) ? completedList.filter(id => id !== video.id) : [...completedList, video.id];
       localStorage.setItem('completed_videos', JSON.stringify(completedList)); renderPlaylist();
     }
-    function markCurrentCompleted() { const video = getFilteredVideos()[currentIndex]; if (video && !completedList.includes(video.id)) { completedList.push(video.id); localStorage.setItem('completed_videos', JSON.stringify(completedList)); renderPlaylist(); } }
+
+    function markCurrentCompleted() {
+      const video = getFilteredVideos()[currentIndex];
+      if (video && !completedList.includes(video.id)) {
+        completedList.push(video.id);
+        localStorage.setItem('completed_videos', JSON.stringify(completedList));
+        renderPlaylist();
+      }
+    }
+
     function exportProgress() {
       const data = encodeURIComponent(JSON.stringify({ videos: allVideos, categories, completed: completedList }));
       const link = document.createElement('a'); link.href = `data:text/json;charset=utf-8,${data}`; link.download = `study_explorer_${new Date().toISOString().slice(0, 10)}.json`; link.click();
     }
 
-    // Folder filter scope: direct items by default, optionally include descendants.
     function getCurrentFolderIds() {
       if (currentCategory === 'all') return null;
       return folderViewMode === 'descendants'
@@ -1871,22 +1251,6 @@
       renderPlaylist();
     }
 
-    function getFilteredVideos() {
-      const ids = getCurrentFolderIds();
-      let list = ids ? allVideos.filter(video => ids.has(video.categoryId)) : [...allVideos];
-      const sortType = document.getElementById('sortOption').value;
-      if (sortType === 'natural-asc') list.sort((a, b) => a.title.localeCompare(b.title, 'ko-KR', { numeric: true, sensitivity: 'base' }));
-      else if (sortType === 'natural-desc') list.sort((a, b) => b.title.localeCompare(a.title, 'ko-KR', { numeric: true, sensitivity: 'base' }));
-      else if (sortType === 'title-asc') list.sort((a, b) => a.title.localeCompare(b.title));
-      else if (sortType === 'title-desc') list.sort((a, b) => b.title.localeCompare(a.title));
-      else if (sortType === 'recent') list.reverse();
-      else if (sortType === 'uncompleted-first') list.sort((a, b) => (completedList.includes(a.id) ? 1 : 0) - (completedList.includes(b.id) ? 1 : 0));
-      else if (sortType === 'completed-first') list.sort((a, b) => (completedList.includes(b.id) ? 1 : 0) - (completedList.includes(a.id) ? 1 : 0));
-      else if (sortType === 'random') list.sort(() => Math.random() - 0.5);
-      else if (sortType === 'length') list.sort((a, b) => a.title.length - b.title.length);
-      return list;
-    }
-
     function deleteAllInCurrentCategory() {
       const visibleIds = new Set(getFilteredVideos().map(video => video.id));
       if (!visibleIds.size || !confirm(`현재 보기의 강좌 ${visibleIds.size}개를 삭제하시겠습니까?`)) return;
@@ -1919,7 +1283,6 @@
       try {
         await requestDriveAccessToken('');
       } catch (silentError) {
-        // Only show the account picker when a silent refresh cannot be completed.
         await requestDriveAccessToken('consent');
       }
     }
