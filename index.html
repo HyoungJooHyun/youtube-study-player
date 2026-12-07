@@ -18,14 +18,16 @@
     .custom-scrollbar::-webkit-scrollbar-track { background: #1f1f1f; }
     .custom-scrollbar::-webkit-scrollbar-thumb { background: #3f3f3f; border-radius: 10px; }
     .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #555555; }
-    .draggable-item { cursor: grab; }
-    .draggable-item:active { cursor: grabbing; opacity: 0.7; }
+    @media (pointer: fine) {
+      .draggable-item { cursor: grab; }
+      .draggable-item:active { cursor: grabbing; opacity: 0.7; }
+    }
   </style>
 </head>
 <body class="bg-[#0f0f0f] text-slate-100 min-h-screen flex flex-col selection:bg-red-500 selection:text-white relative">
 
   <!-- Header -->
-  <header class="bg-[#181818]/90 backdrop-blur-md border-b border-[#272727] px-5 py-3 flex flex-wrap justify-between items-center gap-3 sticky top-0 z-40 shadow-lg">
+  <header class="bg-[#181818]/90 backdrop-blur-md border-b border-[#272727] px-5 py-2.5 flex flex-wrap justify-between items-center gap-3 sticky top-0 z-40 shadow-lg">
     <div class="flex items-center space-x-3">
       <div class="p-2 bg-gradient-to-tr from-red-600 to-rose-500 rounded-2xl text-white shadow-lg shadow-red-600/30">
         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
@@ -70,8 +72,8 @@
     </div>
   </header>
 
-  <nav aria-label="서비스 안내" class="border-b border-[#272727] bg-[#141414] px-5 py-2 text-xs text-slate-400">
-    <div class="max-w-7xl mx-auto flex flex-wrap gap-x-5 gap-y-2">
+  <nav aria-label="서비스 안내" class="border-b border-[#272727] bg-[#141414] px-5 py-1.5 text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-wrap gap-x-5 gap-y-1.5">
       <a href="/guide.html" class="hover:text-white">이용 가이드</a>
       <a href="/tips.html" class="hover:text-white">학습 칼럼</a>
       <a href="/about.html" class="hover:text-white">서비스 소개</a>
@@ -79,12 +81,12 @@
     </div>
   </nav>
 
-  <section class="border-b border-emerald-500/20 bg-[#121815] px-5 py-3 text-xs leading-6 text-slate-300">
-    <p class="mx-auto max-w-7xl"><strong class="text-emerald-400">공식 YouTube 재생 및 창작자 보호:</strong> 이 도구는 이용자가 선택한 공개 URL을 공식 YouTube IFrame API 임베드 플레이어로만 재생합니다. 영상을 다운로드·변조·복제·재배포하지 않으며, 원저작자의 조회수·시청 지속시간 및 YouTube 자체 광고 수익 구조를 보존합니다. 퍼가기 비허용, 멤버십 전용, 비공개 또는 제한 영상은 우회하지 않고 YouTube 정책에 따라 존중합니다.</p>
+  <section class="border-b border-emerald-500/20 bg-[#121815] px-5 py-2 text-[11px] leading-5 text-slate-300">
+    <p class="mx-auto max-w-7xl"><strong class="text-emerald-400">공식 YouTube 재생 및 창작자 보호:</strong> 이 도구는 이용자가 선택한 공개 URL을 공식 YouTube IFrame API 임베드 플레이어로만 재생합니다. 영상을 다운로드·변조·복제·재배포하지 않으며, 원저작자의 조회수·시청 지속시간 및 YouTube 자체 광고 수익 구조를 보존합니다.</p>
   </section>
 
   <!-- Slim Trust Strip with Creator Win-Win Detail Toggle -->
-  <div id="trustNoticeBar" class="bg-[#131816] border-b border-emerald-500/20 px-5 py-2 text-[11px] text-slate-300">
+  <div id="trustNoticeBar" class="bg-[#131816] border-b border-emerald-500/20 px-5 py-1.5 text-[11px] text-slate-300">
     <div class="max-w-7xl mx-auto flex flex-col gap-1.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -104,7 +106,6 @@
           <button onclick="document.getElementById('trustNoticeBar').classList.add('hidden')" class="text-slate-500 hover:text-slate-300 font-bold" title="안내 닫기">✕</button>
         </div>
       </div>
-      <!-- Hidden Creator Win-Win Detail Box (Softened Copy) -->
       <div id="creatorBenefitBox" class="hidden bg-[#0d1210] p-3 rounded-xl border border-emerald-500/30 text-slate-300 mt-1 leading-relaxed text-[11px]">
         <strong class="text-emerald-400">💡 유튜버(원저작자) 상생 효과 안내:</strong> 본 플레이어는 영상을 무단 다운로드하거나 재배포하지 않고 유튜브 공식 임베드 플레이어를 그대로 구동합니다. 사용자가 순차 이어보기와 완강을 진행할 때 원저작자의 <strong>조회수 유지 및 시청 지속시간 확보에 긍정적인 도움</strong>이 될 수 있는 선순환 구조를 지향합니다.
       </div>
@@ -149,10 +150,10 @@
   </div>
 
   <!-- Main Content -->
-  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 p-5 max-w-[1600px] mx-auto w-full z-20">
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 p-4 md:p-5 max-w-[1600px] mx-auto w-full z-20 items-start">
     
-    <!-- Left: Player Section (Default 5 cols) -->
-    <section id="playerSection" class="lg:col-span-5 flex flex-col gap-4">
+    <!-- Left: Player Section (Sticky in 기본/크게 modes) -->
+    <section id="playerSection" class="lg:col-span-5 lg:sticky lg:top-20 flex flex-col gap-4">
       <div class="bg-black rounded-2xl shadow-2xl overflow-hidden border border-[#272727] ring-1 ring-white/5">
         <div id="playerFrameWrapper" class="aspect-video-container">
           <div id="player"></div>
@@ -197,20 +198,26 @@
 
     </section>
 
-    <!-- Center folder explorer (3 cols) and right curriculum (4 cols) -->
+    <!-- Workspace Section (Folders + Playlist) -->
     <section id="workspaceSection" class="lg:col-span-7 lg:grid lg:grid-cols-7 gap-5 items-start">
+
+      <!-- Large Mode Tab Switcher (Visible only in '크게' mode on desktop) -->
+      <div id="largeModeTabs" class="hidden w-full bg-[#181818] p-1.5 rounded-2xl border border-[#272727] grid-cols-2 gap-1.5 shadow-lg">
+        <button type="button" data-tab="playlist" onclick="setLargeModeTab('playlist')" class="py-2 rounded-xl text-xs font-bold transition">📋 재생목록</button>
+        <button type="button" data-tab="folders" onclick="setLargeModeTab('folders')" class="py-2 rounded-xl text-xs font-bold transition">📁 폴더 탐색</button>
+      </div>
+
       <div id="folderSection" class="lg:col-span-3 bg-[#181818] rounded-2xl p-4 border border-[#272727] shadow-xl flex flex-col">
-        
         <!-- Folder Tree & Inline Folder Creator Header -->
         <div class="pb-3 mb-3 border-b border-[#272727]">
           <div class="flex items-center justify-between gap-2 mb-2">
-            <h3 class="text-xs font-bold text-slate-300">📁 강좌 폴더</h3>
-          <div id="categoryTabContainer" class="max-h-[540px] overflow-y-auto custom-scrollbar rounded-xl border border-[#272727] bg-[#0f0f0f] p-1.5 space-y-0.5">
+            <h3 class="text-xs font-bold text-slate-300">📁 강좌 폴더 <span class="text-[10px] text-slate-500 font-normal hidden lg:inline">(영상 드래그 이동 가능)</span></h3>
+            <div id="categoryTabContainer" class="max-h-[540px] overflow-y-auto custom-scrollbar rounded-xl border border-[#272727] bg-[#0f0f0f] p-1.5 space-y-0.5">
+            </div>
+            <button onclick="toggleInlineFolderInput()" class="bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 text-xs px-3 py-1.5 rounded-xl font-bold whitespace-nowrap transition flex items-center gap-1 shrink-0 active:scale-95">
+              + 폴더 생성
+            </button>
           </div>
-          <button onclick="toggleInlineFolderInput()" class="bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 text-xs px-3 py-1.5 rounded-xl font-bold whitespace-nowrap transition flex items-center gap-1 shrink-0 active:scale-95">
-            + 폴더 생성
-          </button>
-        </div>
         </div>
 
         <!-- Inline Folder Input Bar -->
@@ -224,7 +231,6 @@
             <button onclick="saveInlineFolder()" class="bg-red-600 hover:bg-red-500 text-white text-xs px-3 py-2 rounded-lg font-bold transition">저장</button>
           </div>
         </div>
-
       </div>
 
       <div id="playlistSection" class="lg:col-span-4 bg-[#181818] rounded-2xl p-4 border border-[#272727] shadow-xl flex flex-col">
@@ -453,8 +459,6 @@
       }
     }
 
-    // First-time visitors and crawlers receive a usable curriculum, never an empty player.
-    // Imported files and Google Drive data still replace this sample normally.
     const storedVideos = readStoredArray('custom_all_videos');
     const storedCategories = readStoredArray('custom_categories');
     if (storedVideos.length === 0 && storedCategories.length === 0) {
@@ -489,9 +493,43 @@
     let playHistory = [];
     let shuffleCycleIds = new Set();
 
-    // 3-Stage Player Size Mode ('1': 기본 5:3:4, '2': 크게 8:4, '3': 영화관 12 + 5:7)
+    // PC Mouse-only Drag & Drop detection (Disabled on touch/tablet devices)
+    function isFinePointer() {
+      return typeof window.matchMedia === 'function' && window.matchMedia('(pointer: fine)').matches;
+    }
+
+    let dragState = { fromIndex: null, videoIds: [] };
+
+    // 3-Stage Player Size Mode ('1': 기본 5:3:4, '2': 크게 8:4 + 탭 전환, '3': 영화관 12 + 5:7)
     const SIZE_MODES = ['1', '2', '3'];
     let playerSizeMode = SIZE_MODES.includes(localStorage.getItem('player_size_mode')) ? localStorage.getItem('player_size_mode') : '1';
+    let largeModeTab = localStorage.getItem('large_mode_tab') === 'folders' ? 'folders' : 'playlist';
+
+    function setLargeModeTab(tab) {
+      largeModeTab = tab === 'folders' ? 'folders' : 'playlist';
+      localStorage.setItem('large_mode_tab', largeModeTab);
+
+      const folderSection = document.getElementById('folderSection');
+      const playlistSection = document.getElementById('playlistSection');
+      const tabs = document.getElementById('largeModeTabs');
+
+      if (playerSizeMode === '2' && folderSection && playlistSection) {
+        if (largeModeTab === 'playlist') {
+          folderSection.classList.add('hidden');
+          playlistSection.classList.remove('hidden');
+        } else {
+          folderSection.classList.remove('hidden');
+          playlistSection.classList.add('hidden');
+        }
+      }
+
+      if (tabs) {
+        tabs.querySelectorAll('button[data-tab]').forEach(btn => {
+          const active = btn.dataset.tab === largeModeTab;
+          btn.className = `py-2 rounded-xl text-xs font-bold transition ${active ? 'bg-red-600 text-white shadow-sm' : 'text-slate-400 hover:text-slate-200 hover:bg-[#272727]'}`;
+        });
+      }
+    }
 
     function setPlayerSizeMode(mode) {
       playerSizeMode = SIZE_MODES.includes(mode) ? mode : '1';
@@ -502,25 +540,30 @@
       const folderSection = document.getElementById('folderSection');
       const playlistSection = document.getElementById('playlistSection');
       const frameWrapper = document.getElementById('playerFrameWrapper');
+      const largeTabs = document.getElementById('largeModeTabs');
 
       if (playerSection && workspaceSection && folderSection && playlistSection) {
         if (playerSizeMode === '1') {
-          playerSection.className = 'lg:col-span-5 flex flex-col gap-4';
+          playerSection.className = 'lg:col-span-5 lg:sticky lg:top-20 flex flex-col gap-4';
           workspaceSection.className = 'lg:col-span-7 lg:grid lg:grid-cols-7 gap-5 items-start';
           folderSection.className = 'lg:col-span-3 bg-[#181818] rounded-2xl p-4 border border-[#272727] shadow-xl flex flex-col';
           playlistSection.className = 'lg:col-span-4 bg-[#181818] rounded-2xl p-4 border border-[#272727] shadow-xl flex flex-col';
+          if (largeTabs) largeTabs.className = 'hidden';
           if (frameWrapper) frameWrapper.style.maxHeight = '';
         } else if (playerSizeMode === '2') {
-          playerSection.className = 'lg:col-span-8 flex flex-col gap-4';
-          workspaceSection.className = 'lg:col-span-4 flex flex-col gap-5';
+          playerSection.className = 'lg:col-span-8 lg:sticky lg:top-20 flex flex-col gap-4';
+          workspaceSection.className = 'lg:col-span-4 flex flex-col gap-3';
           folderSection.className = 'w-full bg-[#181818] rounded-2xl p-4 border border-[#272727] shadow-xl flex flex-col';
           playlistSection.className = 'w-full bg-[#181818] rounded-2xl p-4 border border-[#272727] shadow-xl flex flex-col';
+          if (largeTabs) largeTabs.className = 'hidden lg:grid w-full bg-[#181818] p-1.5 rounded-2xl border border-[#272727] grid-cols-2 gap-1.5 shadow-lg';
           if (frameWrapper) frameWrapper.style.maxHeight = '';
+          setLargeModeTab(largeModeTab);
         } else if (playerSizeMode === '3') {
           playerSection.className = 'lg:col-span-12 flex flex-col gap-4';
           workspaceSection.className = 'lg:col-span-12 lg:grid lg:grid-cols-12 gap-5 items-start';
           folderSection.className = 'lg:col-span-5 bg-[#181818] rounded-2xl p-4 border border-[#272727] shadow-xl flex flex-col';
           playlistSection.className = 'lg:col-span-7 bg-[#181818] rounded-2xl p-4 border border-[#272727] shadow-xl flex flex-col';
+          if (largeTabs) largeTabs.className = 'hidden';
           if (frameWrapper) frameWrapper.style.maxHeight = '75vh';
         }
       }
@@ -775,6 +818,28 @@
       getChildren(null).forEach(folder => addOption(folder, 0));
     }
 
+    function moveVideosToFolderByDrop(videoIds, targetFolderId) {
+      const target = getFolderById(targetFolderId);
+      if (!target || !videoIds.length) return;
+      const moveSet = new Set(videoIds);
+      let movedIndex = 0;
+      const movedBaseTime = Date.now();
+      allVideos.forEach(video => {
+        if (moveSet.has(video.id)) {
+          video.categoryId = target.id;
+          video.category = target.name;
+          video.movedAt = movedBaseTime + movedIndex++;
+        }
+      });
+      localStorage.setItem('custom_all_videos', JSON.stringify(allVideos));
+      selectedVideoIds = selectedVideoIds.filter(id => !moveSet.has(id));
+      const masterCheck = document.getElementById('selectAllCheck');
+      if (masterCheck) masterCheck.checked = false;
+      dragState = { fromIndex: null, videoIds: [] };
+      renderCategories();
+      renderPlaylist();
+    }
+
     function renderCategories() {
       const tree = document.getElementById('categoryTabContainer');
       const importSelect = document.getElementById('modalCategorySelect');
@@ -803,11 +868,31 @@
       allRow.append(allName, allCount);
       tree.appendChild(allRow);
 
+      const allowDrop = isFinePointer();
+
       const appendFolder = (folder, depth) => {
         const children = getChildren(folder.id);
         const row = document.createElement('div');
         row.className = `group flex min-w-0 items-center gap-1 rounded-lg py-1 pr-1 transition ${currentCategory === folder.id ? 'bg-red-500/20 ring-1 ring-red-500/40' : 'hover:bg-[#272727]'}`;
         row.style.paddingLeft = `${8 + (depth * 16)}px`;
+
+        if (allowDrop) {
+          row.ondragover = (event) => {
+            if (!dragState.videoIds.length) return;
+            event.preventDefault();
+            row.classList.add('ring-2', 'ring-red-500', 'bg-red-500/25');
+          };
+          row.ondragleave = () => {
+            row.classList.remove('ring-2', 'ring-red-500', 'bg-red-500/25');
+          };
+          row.ondrop = (event) => {
+            event.preventDefault();
+            row.classList.remove('ring-2', 'ring-red-500', 'bg-red-500/25');
+            if (dragState.videoIds.length) {
+              moveVideosToFolderByDrop(dragState.videoIds, folder.id);
+            }
+          };
+        }
 
         const arrow = document.createElement('button');
         arrow.type = 'button';
@@ -1021,6 +1106,8 @@
       document.getElementById('categoryCountBadge').textContent = `${currentCategory === 'all' ? '전체' : folderPath(currentCategory)}: ${videos.length}개`;
       document.getElementById('selectedCountText').textContent = `${selectedVideoIds.length}개 선택됨`;
 
+      const allowDrag = isFinePointer();
+
       if (!videos.length) {
         container.innerHTML = '<div class="text-center py-12 text-slate-500 text-xs border border-dashed border-[#272727] rounded-2xl">이 폴더에 등록된 강좌가 없습니다.</div>';
       } else {
@@ -1031,10 +1118,34 @@
           if (isCompleted) completedCount++;
           const item = document.createElement('div');
           item.className = `p-3 rounded-xl border draggable-item transition flex items-center justify-between gap-3 ${isActive ? 'bg-[#272727] border-red-500/80 text-white shadow-lg ring-1 ring-red-500/30' : 'bg-[#0f0f0f]/80 border-[#272727] text-slate-300 hover:bg-[#212121]'}`;
-          item.draggable = true;
-          item.ondragstart = event => event.dataTransfer.setData('text/plain', String(index));
-          item.ondragover = event => event.preventDefault();
-          item.ondrop = event => { event.preventDefault(); moveVideoPosition(Number(event.dataTransfer.getData('text/plain')), index); };
+          item.draggable = allowDrag;
+
+          if (allowDrag) {
+            item.ondragstart = (event) => {
+              const ids = selectedVideoIds.includes(video.id) ? [...selectedVideoIds] : [video.id];
+              dragState = { fromIndex: index, videoIds: ids };
+              event.dataTransfer.setData('text/plain', String(index));
+              event.dataTransfer.effectAllowed = 'move';
+            };
+            item.ondragend = () => {
+              dragState = { fromIndex: null, videoIds: [] };
+            };
+            item.ondragover = (event) => {
+              event.preventDefault();
+              item.classList.add('border-red-400');
+            };
+            item.ondragleave = () => {
+              item.classList.remove('border-red-400');
+            };
+            item.ondrop = (event) => {
+              event.preventDefault();
+              item.classList.remove('border-red-400');
+              if (dragState.fromIndex !== null) {
+                moveVideoPosition(dragState.fromIndex, index);
+              }
+              dragState = { fromIndex: null, videoIds: [] };
+            };
+          }
 
           const left = document.createElement('div');
           left.className = 'flex items-center gap-3 min-w-0 flex-1';
@@ -1249,6 +1360,7 @@
       updateFolderScopeToggle();
       renderCategories();
       renderPlaylist();
+      if (playerSizeMode === '2') setLargeModeTab('playlist');
     }
 
     function deleteAllInCurrentCategory() {
